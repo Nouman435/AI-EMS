@@ -1,0 +1,7 @@
+{% load static %}{% if OFFLINE_ASSETS %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% if not no_chart %}<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>{% endif %}
+{% else %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if not no_chart %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endif %}
+{% endif %}

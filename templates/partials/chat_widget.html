@@ -1,0 +1,28 @@
+<button class="chat-fab" id="chatFab" aria-label="Open AI assistant"><span class="pulse"></span><i class="bi bi-chat-dots-fill"></i></button>
+<section class="chat-panel" id="chatPanel"
+         data-chat-url="{% url 'ai_agent:chat' %}" data-clear-url="{% url 'ai_agent:clear' %}"
+         data-history-url="{% url 'ai_agent:history' %}" data-user-name="{{ user.get_display_name|default:user.username }}"
+         data-provider="{{ AI_PROVIDER_LABEL }}">
+  <div class="chat-head">
+    <div class="bot"><i class="bi bi-stars"></i></div>
+    <div class="me-auto">
+      <div class="title">AI HR Assistant</div>
+      <small id="chatStatus"><span class="online"></span>Ready · {{ AI_PROVIDER_LABEL }}</small>
+    </div>
+    <button id="chatClear" title="Clear chat"><i class="bi bi-arrow-counterclockwise"></i></button>
+    <button id="chatClose" title="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="chat-body" id="chatBody" aria-live="polite"></div>
+  <div class="chat-suggest">
+    {% if MY_EMPLOYEE %}
+    <button data-chat-suggest="How many leaves do I have left?">Leave balance</button>
+    <button data-chat-suggest="Show my latest salary">Latest salary</button>
+    <button data-chat-suggest="What is my attendance this month?">My attendance</button>
+    {% endif %}
+    {% if CAN_APPROVE %}<button data-chat-suggest="How many employees are absent today?">Absent today</button>{% endif %}
+  </div>
+  <form class="chat-input" id="chatForm" autocomplete="off">
+    <input id="chatInput" placeholder="e.g. Apply leave for next Monday" maxlength="1000" aria-label="Message">
+    <button type="submit" aria-label="Send"><i class="bi bi-send-fill"></i></button>
+  </form>
+</section>

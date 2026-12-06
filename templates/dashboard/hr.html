@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard{% endblock %}{% block crumb %}{{ today|date:"l, d F Y" }}{% endblock %}{% block page_title %}HR dashboard{% endblock %}
+{% block content %}
+<div class="hero mb-4"><i class="bi bi-buildings deco"></i>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h2>{{ greeting }}, {{ MY_EMPLOYEE.first_name|default:user.get_display_name }} 👋</h2><p>Here is how the organization looks today.</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'attendance:mark' %}" class="btn btn-hero"><i class="bi bi-check2-square me-1"></i>Mark attendance</a>
+      <a href="{% url 'payroll:process' %}" class="btn btn-hero"><i class="bi bi-cash-stack me-1"></i>Process payroll</a>
+      <a href="{% url 'employees:create' %}" class="btn btn-light fw-semibold"><i class="bi bi-person-plus me-1"></i>Add employee</a>
+    </div></div></div>
+{% include "dashboard/_org_overview.html" %}
+{% endblock %}
+{% block scripts %}{% include "dashboard/_org_charts.html" %}{% endblock %}

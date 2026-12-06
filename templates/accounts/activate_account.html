@@ -1,0 +1,71 @@
+{% extends "auth_base.html" %}
+{% block title %}Activate account{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="badge role-badge mb-3"><i class="bi bi-shield-check me-1"></i>Account setup</span>
+  <h2>Activate your account</h2>
+  <p class="text-muted">Create a password to finish setting up your AI-EMS account.</p>
+</div>
+{% if activation_valid %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger rounded-3 py-2 small" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.new_password1.id_for_label }}">New password</label>
+    <div class="input-group">
+      {{ form.new_password1 }}
+      <button class="btn btn-light border" type="button" data-toggle-password="new_password1" aria-label="Show password">
+        <i class="bi bi-eye"></i>
+      </button>
+    </div>
+    {% for error in form.new_password1.errors %}<div class="small text-danger mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-2">
+    <label class="form-label" for="{{ form.new_password2.id_for_label }}">Confirm password</label>
+    {{ form.new_password2 }}
+    {% for error in form.new_password2.errors %}<div class="small text-danger mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="password-rules" aria-live="polite">
+    <div class="password-rule" data-password-rule="length"><i class="bi bi-circle"></i><span>At least 8 characters</span></div>
+    <div class="password-rule" data-password-rule="numeric"><i class="bi bi-circle"></i><span>Not entirely numeric</span></div>
+    <div class="password-rule" data-password-rule="match"><i class="bi bi-circle"></i><span>Passwords match</span></div>
+  </div>
+  <p class="form-text mb-3">Your password must also pass the account and common-password checks.</p>
+  <button class="btn btn-primary w-100 py-2" type="submit">Activate account <i class="bi bi-arrow-right ms-1"></i></button>
+</form>
+{% else %}
+<div class="alert alert-warning rounded-3 small" role="alert">
+  This activation link is invalid, expired or no longer available. Please ask HR to send a new link.
+</div>
+<a href="{% url 'accounts:login' %}" class="btn btn-outline-primary w-100">Back to sign in</a>
+{% endif %}
+<p class="text-center text-muted small mt-4 mb-0">AI-EMS · Secure account activation</p>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("[data-toggle-password]").forEach(button => button.addEventListener("click", () => {
+  const password = document.getElementById("id_" + button.dataset.togglePassword);
+  password.type = password.type === "password" ? "text" : "password";
+  button.setAttribute("aria-label", password.type === "password" ? "Show password" : "Hide password");
+  button.innerHTML = password.type === "password" ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}));
+const password = document.getElementById("id_new_password1");
+const confirmation = document.getElementById("id_new_password2");
+if (password && confirmation) {
+  const updatePasswordRules = () => {
+    const checks = {
+      length: password.value.length >= 8,
+      numeric: password.value.length > 0 && !/^\d+$/.test(password.value),
+      match: confirmation.value.length > 0 && password.value === confirmation.value,
+    };
+    Object.keys(checks).forEach(name => {
+      const rule = document.querySelector('[data-password-rule="' + name + '"]');
+      rule.classList.toggle("is-valid", checks[name]);
+      rule.querySelector("i").className = checks[name] ? "bi bi-check-circle-fill" : "bi bi-circle";
+    });
+  };
+  password.addEventListener("input", updatePasswordRules);
+  confirmation.addEventListener("input", updatePasswordRules);
+}
+</script>
+{% endblock %}

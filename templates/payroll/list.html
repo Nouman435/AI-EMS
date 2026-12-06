@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Payroll {{ label }}{% endblock %}{% block page_title %}Payroll summary · {{ label }}{% endblock %}{% block crumb %}<a href="{% url 'payroll:process' %}">Payroll</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">{% include "partials/stat.html" with tint="tint-indigo" icon="bi-people" value=records|length label="Employees paid" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "partials/stat.html" with tint="tint-sky" icon="bi-wallet2" value=totals.basic|money label="Total basic" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "partials/stat.html" with tint="tint-red" icon="bi-dash-circle" value=totals.ded|money label="Absence deductions" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "partials/stat.html" with tint="tint-green" icon="bi-cash-coin" value=totals.net|money label="Net payroll" %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-9"><div class="card"><div class="card-header"><h6>Consolidated payroll</h6><button onclick="window.print()" class="btn btn-sm btn-light no-print"><i class="bi bi-printer"></i> Print</button></div>
+    <div class="table-responsive"><table class="table table-hover">
+      <thead><tr><th>Employee</th><th>Grade</th><th>Basic</th><th>Allowances</th><th>Absent</th><th>Deductions</th><th>Net salary</th><th class="no-print"></th></tr></thead><tbody>
+      {% for r in records %}<tr><td><div class="fw-semibold">{{ r.employee }}</div><div class="small text-muted">{{ r.employee.employee_code }} · {{ r.employee.department }}</div></td>
+        <td><span class="badge tint-slate">{{ r.employee.salary_grade }}</span></td><td>{{ r.basic_salary|money }}</td><td>{{ r.allowances|money }}</td>
+        <td>{{ r.absent_days }}</td><td class="text-danger">{{ r.deductions|money }}</td><td class="fw-bold">{{ r.net_salary|money }}{% if r.supersedes_id %} <span class="badge tint-amber">amended</span>{% endif %}</td>
+        <td class="text-end text-nowrap no-print"><a href="{% url 'payroll:payslip' r.pk %}?view=1" target="_blank" class="btn btn-sm btn-light" title="View PDF"><i class="bi bi-eye"></i></a>
+          <a href="{% url 'payroll:payslip' r.pk %}" class="btn btn-sm btn-soft" title="Download"><i class="bi bi-download"></i></a>
+          <a href="{% url 'payroll:amend' r.pk %}" class="btn btn-sm btn-light" title="Amend"><i class="bi bi-pencil-square"></i></a></td></tr>
+      {% endfor %}</tbody>
+      <tfoot><tr class="fw-bold"><td colspan="2">Total</td><td>{{ totals.basic|money }}</td><td>{{ totals.allow|money }}</td><td></td><td class="text-danger">{{ totals.ded|money }}</td><td>{{ totals.net|money }}</td><td class="no-print"></td></tr></tfoot>
+    </table></div></div></div>
+  <div class="col-xl-3"><div class="card"><div class="card-header"><h6>By department</h6></div><div class="card-body">
+    {% for d in by_dept %}<div class="mb-3"><div class="d-flex justify-content-between small"><strong>{{ d.employee__department__name }}</strong><span class="text-muted">{{ d.n }} staff</span></div>
+      <div class="fw-semibold">{{ d.net|money }}</div><div class="progress mt-1"><div class="progress-bar" style="width:{% widthratio d.net totals.net 100 %}%"></div></div></div>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}

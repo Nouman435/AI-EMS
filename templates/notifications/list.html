@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}{% block page_title %}Notifications{% endblock %}{% block crumb %}Inbox{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+  <a href="?" class="btn btn-sm {% if not filter %}btn-primary{% else %}btn-light{% endif %}">All</a>
+  <a href="?filter=unread" class="btn btn-sm {% if filter == 'unread' %}btn-primary{% else %}btn-light{% endif %}">Unread {% if unread_count %}({{ unread_count }}){% endif %}</a>
+  {% if unread_count %}<form method="post" action="{% url 'notifications:read_all' %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-soft"><i class="bi bi-check2-all"></i> Mark all as read</button></form>{% endif %}
+</div>
+<div class="card">
+  {% for n in page %}<a href="{% url 'notifications:open' n.pk %}" class="notif-item {% if not n.is_read %}unread{% endif %}">
+    <span class="ico {% if n.kind == 'leave' %}tint-amber{% elif n.kind == 'payroll' %}tint-green{% elif n.kind == 'performance' %}tint-violet{% else %}tint-indigo{% endif %}"><i class="bi {{ n.icon }}"></i></span>
+    <span class="flex-fill"><strong class="d-block text-dark">{{ n.title }}{% if not n.is_read %} <span class="badge bg-primary ms-1" style="font-size:.6rem">NEW</span>{% endif %}</strong><span class="text-muted small">{{ n.message }}</span></span>
+    <span class="small text-muted text-nowrap">{{ n.created_at|timesince }} ago</span></a>
+  {% empty %}<div class="empty-state"><i class="bi bi-bell-slash"></i>You're all caught up</div>{% endfor %}
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}{% block page_title %}Audit log{% endblock %}{% block crumb %}System · Admin{% endblock %}
+{% block content %}
+<form class="filter-bar d-flex gap-2 mb-3">
+  <select name="action" class="form-select" style="max-width:280px" data-autosubmit>
+    <option value="">All actions</option>{% for a in actions %}<option {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>
+  {% for l in page %}<tr><td class="small text-muted text-nowrap">{{ l.timestamp|date:"d M Y H:i" }}</td>
+    <td>{{ l.user.username|default:"system" }}</td><td><span class="badge tint-slate">{{ l.action }}</span></td><td class="small">{{ l.details }}</td></tr>
+  {% empty %}<tr><td colspan="4"><div class="empty-state"><i class="bi bi-journal"></i>No audit entries yet</div></td></tr>{% endfor %}
+  </tbody></table></div>{% include "partials/pagination.html" %}</div>
+{% endblock %}

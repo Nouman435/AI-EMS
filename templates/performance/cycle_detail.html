@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ cycle }}{% endblock %}{% block page_title %}{{ cycle.name }}{% endblock %}{% block crumb %}<a href="{% url 'performance:cycles' %}">Review cycles</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">{% include "partials/stat.html" with tint="tint-violet" icon="bi-flag" value=cycle.status label="Status" sub=cycle.end_date|date:"\e\n\d\s d M Y" %}</div>
+  <div class="col-md-3">{% include "partials/stat.html" with tint="tint-indigo" icon="bi-people" value=c.total label="Employees in scope" %}</div>
+  <div class="col-md-3">{% include "partials/stat.html" with tint="tint-green" icon="bi-check2-circle" value=c.done label="Reviews submitted" %}</div>
+  <div class="col-md-3">{% include "partials/stat.html" with tint="tint-amber" icon="bi-percent" value=c.pct label="Completion %" %}</div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Employee</th><th>Department</th><th>Reviewer</th><th>Overall score</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for r in rows %}<tr><td class="fw-semibold">{{ r.emp }}</td><td class="small">{{ r.emp.department }}</td><td class="small">{{ r.review.reviewer|default:"-" }}</td>
+    <td>{% if r.review %}<strong>{{ r.review.overall_score|floatformat:2 }}</strong> <span class="small text-muted">{{ r.review.rating_label }}</span>{% else %}-{% endif %}</td>
+    <td>{% if r.review %}<span class="badge st-Approved">Submitted</span>{% else %}<span class="badge st-Pending">Outstanding</span>{% endif %}</td>
+    <td class="text-end">{% if r.review %}<a href="{% url 'performance:appraisal' r.review.pk %}" class="btn btn-sm btn-soft">View</a>{% elif cycle.status == 'Active' %}<a href="{% url 'performance:review' cycle.pk r.emp.pk %}" class="btn btn-sm btn-light">Review</a>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div></div>
+{% endblock %}

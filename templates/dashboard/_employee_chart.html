@@ -1,0 +1,9 @@
+<script>
+(function(){const d={{ emp_chart|safe }}, c=AIEMS.colors; const el=document.getElementById("empChart"); if(!el) return;
+new Chart(el,{type:"bar",data:{labels:d.labels,datasets:[
+ {label:"Present",data:d.present,backgroundColor:c.green,borderRadius:5,stack:"a"},
+ {label:"Late",data:d.late,backgroundColor:c.amber,borderRadius:5,stack:"a"},
+ {label:"Half-day",data:d.half,backgroundColor:c.sky,borderRadius:5,stack:"a"},
+ {label:"Absent",data:d.absent,backgroundColor:c.red,borderRadius:5,stack:"a"}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:AIEMS.grid,ticks:{precision:0}}}}});})();
+</script>

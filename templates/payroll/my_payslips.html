@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}My payslips{% endblock %}{% block page_title %}My payslips{% endblock %}{% block crumb %}Payroll{% endblock %}
+{% block content %}
+{% if latest %}
+<div class="hero mb-4"><i class="bi bi-cash-coin deco"></i>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><p class="mb-1">Latest net salary · {{ latest.period_label }}</p><h2 class="display-6 fw-bold">{{ latest.net_salary|money }}</h2>
+      <p>Basic {{ latest.basic_salary|money }} + Allowances {{ latest.allowances|money }} − Deductions {{ latest.deductions|money }}</p></div>
+    <div class="d-flex gap-2"><a href="{% url 'payroll:payslip' latest.pk %}?view=1" target="_blank" class="btn btn-hero"><i class="bi bi-eye me-1"></i>View</a>
+      <a href="{% url 'payroll:payslip' latest.pk %}" class="btn btn-light fw-semibold"><i class="bi bi-download me-1"></i>Download Payslip</a></div></div></div>
+{% endif %}
+<div class="card"><div class="card-header"><h6>Payslip history</h6><a href="#" class="btn btn-sm btn-soft" data-open-chat="Show my latest salary"><i class="bi bi-stars me-1"></i>Ask AI</a></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Period</th><th>Basic</th><th>Allowances</th><th>Absent days</th><th>Deductions</th><th>Net salary</th><th></th></tr></thead><tbody>
+    {% for r in records %}<tr><td class="fw-semibold">{{ r.period_label }}</td><td>{{ r.basic_salary|money }}</td><td>{{ r.allowances|money }}</td><td>{{ r.absent_days }}</td><td class="text-danger">{{ r.deductions|money }}</td><td class="fw-bold">{{ r.net_salary|money }}</td>
+      <td class="text-end"><a href="{% url 'payroll:payslip' r.pk %}" class="btn btn-sm btn-soft"><i class="bi bi-file-earmark-pdf"></i> PDF</a></td></tr>
+    {% empty %}<tr><td colspan="7"><div class="empty-state"><i class="bi bi-receipt"></i>No payslips yet. They appear here once HR processes payroll.</div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

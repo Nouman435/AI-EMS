@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Users & roles{% endblock %}{% block page_title %}Users &amp; roles{% endblock %}{% block crumb %}System · Admin{% endblock %}
+{% block content %}
+<form class="filter-bar d-flex flex-wrap gap-2 mb-3">
+  <div class="input-group" style="max-width:320px"><span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input name="q" value="{{ q }}" class="form-control" placeholder="Search users"></div>
+  <select name="role" class="form-select" style="max-width:220px" data-autosubmit>
+    <option value="">All roles</option>{% for v,l in roles %}<option value="{{ v }}" {% if v == role %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-light">Filter</button>
+  <a href="{% url 'accounts:register' %}" class="btn btn-primary ms-auto"><i class="bi bi-person-plus me-1"></i>Create user</a>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>User</th><th>Role</th><th>Employee profile</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+  <tbody>
+  {% for u in page %}
+    <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar sm {{ u.pk|avatar_color }}">{{ u.initials }}</span>
+      <div><div class="fw-semibold">{{ u.get_display_name }}</div><div class="small text-muted">@{{ u.username }}</div></div></div></td>
+      <td><span class="badge role-badge">{{ u.get_role_display }}</span>{% if u.is_superuser %} <span class="badge bg-dark">superuser</span>{% endif %}</td>
+      <td>{% if u.employee_profile %}<a href="{% url 'employees:detail' u.employee.pk %}">{{ u.employee.employee_code }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+      <td><span class="badge st-{% if u.is_active %}Active{% else %}Inactive{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+      <td class="small text-muted">{{ u.last_login|date:"d M Y H:i"|default:"Never" }}</td>
+      <td class="text-end"><a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-soft"><i class="bi bi-pencil"></i> Edit</a></td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-people"></i>No users found</div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

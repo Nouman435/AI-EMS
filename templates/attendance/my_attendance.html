@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}My attendance{% endblock %}{% block page_title %}My attendance{% endblock %}{% block crumb %}{{ month_label }}{% endblock %}
+{% block content %}
+<form class="filter-bar d-flex flex-wrap gap-2 mb-3" method="get">
+  <select name="month" class="form-select" style="max-width:170px" data-autosubmit>{% for v,l in months %}<option value="{{ v }}" {% if v == month %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="year" class="form-select" style="max-width:120px" data-autosubmit>{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  <a href="#" class="btn btn-soft ms-auto" data-open-chat="What is my attendance this month?"><i class="bi bi-stars me-1"></i>Ask AI</a>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{% include "partials/stat.html" with tint="tint-green" icon="bi-check-circle" value=summary.Present label="Present" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat.html" with tint="tint-amber" icon="bi-clock-history" value=summary.Late label="Late" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat.html" with tint="tint-sky" icon="bi-circle-half" value=summary|get_item:"Half-Day" label="Half-day" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat.html" with tint="tint-red" icon="bi-x-circle" value=summary.Absent label="Absent" %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-7"><div class="card"><div class="card-header"><h6>{{ month_label }}</h6>
+    <div class="small d-flex gap-3"><span><span class="d-inline-block rounded-1 tag-Present" style="width:10px;height:10px"></span> Present</span><span><span class="d-inline-block rounded-1 tag-Late" style="width:10px;height:10px"></span> Late</span><span><span class="d-inline-block rounded-1 tag-Half-Day" style="width:10px;height:10px"></span> Half</span><span><span class="d-inline-block rounded-1 tag-Absent" style="width:10px;height:10px"></span> Absent</span></div></div>
+    <div class="card-body"><div class="cal">
+      {% for d in "MTWTFSS" %}<div class="dow">{{ d }}</div>{% endfor %}
+      {% now "Y-m-d" as today_s %}
+      {% for week in weeks %}{% for c in week %}
+        <div class="day {% if not c.in_month %}out{% endif %} {% if c.date|date:'Y-m-d' == today_s %}today{% endif %}" title="{{ c.record.status|default:'' }} {{ c.record.remarks|default:'' }}">{{ c.date.day }}{% if c.record %}<span class="tag tag-{{ c.record.status }}"></span>{% endif %}</div>
+      {% endfor %}{% endfor %}
+    </div></div></div></div>
+  <div class="col-xl-5"><div class="card"><div class="card-header"><h6>Daily log</h6></div><div class="table-responsive" style="max-height:470px"><table class="table">
+    <thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
+    {% for a in records %}<tr><td class="small">{{ a.date|date:"D, d M" }}</td><td><span class="badge st-{{ a.status }}">{{ a.status }}</span></td><td class="small text-muted">{{ a.remarks|default:"" }}</td></tr>
+    {% empty %}<tr><td colspan="3"><div class="empty-state py-3"><i class="bi bi-calendar"></i>No attendance recorded this month</div></td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My leave{% endblock %}{% block page_title %}Leave management{% endblock %}{% block crumb %}My leave{% endblock %}
+{% block body_attrs %}data-refresh-on-action="1"{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-5">
+    <div class="card mb-4"><div class="card-header"><h6><i class="bi bi-wallet2 me-2 text-primary"></i>My balance</h6></div><div class="card-body">{% include "partials/leave_cards.html" %}</div></div>
+    <div class="card"><div class="card-header"><h6><i class="bi bi-send me-2 text-primary"></i>Apply for leave</h6><span id="leaveDays" class="badge role-badge"></span></div>
+      <div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger rounded-3 py-2 small"><i class="bi bi-exclamation-circle me-1"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+        <div class="mb-3"><label class="form-label">Leave type</label>{{ form.leave_type }}{{ form.leave_type.errors }}</div>
+        <div class="row g-3 mb-3"><div class="col-6"><label class="form-label">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+          <div class="col-6"><label class="form-label">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</div></div>
+        <div class="mb-3"><label class="form-label">Reason</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <button class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Submit application</button>
+      </form>
+      <div class="text-center small text-muted mt-3">or just tell the assistant: <a href="#" data-open-chat>“I need leave on Friday”</a></div>
+      </div></div>
+  </div>
+  <div class="col-xl-7">
+    <div class="card"><div class="card-header"><h6><i class="bi bi-clock-history me-2 text-primary"></i>My applications</h6>
+      <form method="get"><select name="status" class="form-select form-select-sm" style="min-width:150px" data-autosubmit><option value="">All statuses</option>
+        <option {% if status == 'Pending' %}selected{% endif %}>Pending</option><option {% if status == 'Approved' %}selected{% endif %}>Approved</option><option {% if status == 'Rejected' %}selected{% endif %}>Rejected</option></select></form></div>
+      <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Manager comment</th><th></th></tr></thead><tbody>
+        {% for a in page %}<tr>
+          <td><strong>{{ a.leave_type }}</strong>{% if a.via_chatbot %} <i class="bi bi-stars text-primary" title="Submitted via AI assistant"></i>{% endif %}<div class="small text-muted">{{ a.reason|truncatechars:40 }}</div></td>
+          <td class="small text-nowrap">{{ a.start_date|date:"d M Y" }}{% if a.end_date != a.start_date %}<br>→ {{ a.end_date|date:"d M Y" }}{% endif %}</td>
+          <td>{{ a.get_duration }}</td><td><span class="badge st-{{ a.status }}">{{ a.status }}</span></td>
+          <td class="small">{% if a.manager_comment %}“{{ a.manager_comment }}”{% endif %}{% if a.reviewed_by %}<div class="text-muted">— {{ a.reviewed_by }}</div>{% endif %}</td>
+          <td class="text-end">{% if a.status == 'Pending' %}<form method="post" action="{% url 'leaves:cancel' a.pk %}" data-confirm="Withdraw this pending leave request?" data-confirm-label="Withdraw">{% csrf_token %}<button class="btn btn-sm btn-light" title="Withdraw"><i class="bi bi-x-lg"></i></button></form>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-airplane"></i>No leave applications yet</div></td></tr>{% endfor %}
+        </tbody></table></div>{% include "partials/pagination.html" %}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Mark attendance{% endblock %}{% block page_title %}Mark attendance{% endblock %}{% block crumb %}Attendance management{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3 gap-2">
+  <li class="nav-item"><a class="nav-link active rounded-3" href="{% url 'attendance:mark' %}"><i class="bi bi-check2-square me-1"></i>Daily attendance</a></li>
+  <li class="nav-item"><a class="nav-link rounded-3 bg-white border" href="{% url 'attendance:report' %}"><i class="bi bi-file-earmark-bar-graph me-1"></i>Generate Monthly Report</a></li>
+</ul>
+<form class="filter-bar d-flex flex-wrap gap-2 align-items-center mb-3" method="get">
+  <div class="input-group" style="max-width:240px"><span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+    <input type="date" name="date" value="{{ selected|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" class="form-control" data-autosubmit></div>
+  <select name="department" class="form-select" style="max-width:220px" data-autosubmit><option value="">All departments</option>
+    {% for d in departments %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == dept %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+  <div class="ms-auto d-flex flex-wrap gap-2 small">
+    <span class="badge st-Present">{{ counts.Present }} present</span><span class="badge st-Late">{{ counts.Late }} late</span>
+    <span class="badge st-Half-Day">{{ counts|get_item:"Half-Day" }} half-day</span><span class="badge st-Absent">{{ counts.Absent }} absent</span>
+    <span class="badge tint-slate">{{ unmarked }} not marked</span></div>
+</form>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="date" value="{{ selected|date:'Y-m-d' }}"><input type="hidden" name="department" value="{{ dept }}">
+  <div class="card">
+    <div class="card-header"><h6>{{ selected|date:"l, d F Y" }} · {{ rows|length }} employee{{ rows|length|pluralize }}</h6>
+      <div class="d-flex gap-2"><span class="small text-muted align-self-center">Mark all:</span>
+        <button type="button" class="btn btn-sm btn-light" data-mark-all="Present">Present</button>
+        <button type="button" class="btn btn-sm btn-light" data-mark-all="Absent">Absent</button></div></div>
+    <div class="table-responsive"><table class="table table-hover">
+      <thead><tr><th>Employee</th><th>Department</th><th>Status</th><th style="min-width:200px">Remarks</th></tr></thead><tbody>
+      {% for r in rows %}<tr>
+        <td><div class="d-flex align-items-center gap-2"><span class="avatar sm {{ r.emp.pk|avatar_color }}">{{ r.emp.initials }}</span>
+          <div><div class="fw-semibold">{{ r.emp.get_full_name }}</div><div class="small text-muted">{{ r.emp.employee_code }} · {{ r.emp.designation }}</div></div></div></td>
+        <td class="small">{{ r.emp.department }}</td>
+        <td><div class="status-group text-nowrap">{% for s in statuses %}
+          <input type="radio" class="btn-check" name="status_{{ r.emp.pk }}" id="s{{ r.emp.pk }}{{ forloop.counter }}" value="{{ s }}" {% if r.record.status == s or not r.record and s == 'Present' %}checked{% endif %}>
+          <label class="btn s-{{ s }}" for="s{{ r.emp.pk }}{{ forloop.counter }}">{{ s }}</label>{% endfor %}
+          {% if not r.record %}<span class="badge tint-slate ms-1" title="Not saved yet">new</span>{% endif %}</div></td>
+        <td><input name="remarks_{{ r.emp.pk }}" value="{{ r.record.remarks|default:'' }}" class="form-control form-control-sm" placeholder="Optional"></td></tr>
+      {% empty %}<tr><td colspan="4"><div class="empty-state"><i class="bi bi-people"></i>No active employees</div></td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card-body border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>Saving again for the same date replaces existing records.</span>
+      <button class="btn btn-primary" {% if selected > today %}disabled{% endif %}><i class="bi bi-save me-1"></i>Save All</button></div>
+  </div>
+</form>
+{% endblock %}

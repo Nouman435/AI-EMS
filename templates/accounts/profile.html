@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}My profile{% endblock %}{% block page_title %}My profile{% endblock %}{% block crumb %}Account{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body text-center p-4">
+      <span class="avatar lg mb-3">{{ user.initials }}</span>
+      <h4 class="mb-0">{{ user.get_display_name }}</h4>
+      <div class="text-muted mb-2">@{{ user.username }}</div>
+      <span class="badge role-badge">{{ ROLE_LABEL }}</span>
+    </div>
+    {% if employee %}
+    <ul class="list-group list-group-flush small">
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Employee ID</span><strong>{{ employee.employee_code }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Department</span><strong>{{ employee.department }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Designation</span><strong>{{ employee.designation }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Joined</span><strong>{{ employee.joining_date|date:"d M Y" }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Email</span><strong>{{ employee.email|default:user.email|default:"-" }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Contact</span><strong>{{ employee.contact_number|default:"-" }}</strong></li>
+    </ul>
+    {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header"><h6><i class="bi bi-key me-2 text-primary"></i>Change password</h6></div>
+      <div class="card-body">
+        <form method="post">{% csrf_token %}
+          {% for f in form %}<div class="mb-3"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+          <p class="form-text">Passwords are hashed with PBKDF2-SHA256 and never stored in plain text.</p>
+          <button class="btn btn-primary">Update password</button>
+        </form>
+      </div></div>
+  </div>
+</div>
+{% endblock %}

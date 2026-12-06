@@ -1,0 +1,25 @@
+{% if form.non_field_errors %}<div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-12"><div class="small fw-bold text-uppercase text-muted" style="letter-spacing:.08em">Personal details</div></div>
+  <div class="col-md-6"><label class="form-label">First name *</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Last name *</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+  <div class="col-md-6"><label class="form-label">CNIC (13 digits) *</label>{{ form.cnic }}{{ form.cnic.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Contact number</label>{{ form.contact_number }}{{ form.contact_number.errors }}</div>
+  <div class="col-md-12"><label class="form-label">Email{% if not obj %} *{% endif %}</label>{{ form.email }}{{ form.email.errors }}<div class="form-text">{{ form.email.help_text|default:"Used for leave and payroll email notifications." }}</div></div>
+  <div class="col-12 mt-4"><div class="small fw-bold text-uppercase text-muted" style="letter-spacing:.08em">Employment</div></div>
+  <div class="col-md-6"><label class="form-label">Department *</label>{{ form.department }}{{ form.department.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Designation *</label>{{ form.designation }}{{ form.designation.errors }}</div>
+  <div class="col-md-6" id="customDesignationField" hidden><label class="form-label">Other designation *</label>{{ form.custom_designation }}{{ form.custom_designation.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Salary grade *</label>{{ form.salary_grade }}{{ form.salary_grade.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Joining date *</label>{{ form.joining_date }}{{ form.joining_date.errors }}</div>
+  <div class="col-12 mt-4"><div class="small fw-bold text-uppercase text-muted" style="letter-spacing:.08em">Login credentials</div></div>
+  <div class="col-md-6">
+    <label class="form-label">{% if obj %}Set / reset password{% else %}Temporary password *{% endif %}</label>
+    {{ form.initial_password }}{{ form.initial_password.errors }}
+    <div class="form-text">{% if obj %}Leave blank to keep the current password. Set a password here to enable or reset this employee's login.{% else %}Share this password securely with the employee.{% endif %}</div>
+  </div>
+  <div class="col-md-6"><label class="form-label">{% if obj %}Confirm new password{% else %}Confirm password *{% endif %}</label>{{ form.confirm_initial_password }}{{ form.confirm_initial_password.errors }}</div>
+  <div class="col-md-6"><label class="form-label">System role *</label>{{ form.role }}<div class="form-text">{{ form.role.help_text }}</div>{{ form.role.errors }}</div>
+  <div class="col-md-6"><label class="form-label">Document (CV / contract)</label>{{ form.document }}<div class="form-text">PDF, JPG, PNG, DOC or DOCX · max 5 MB</div>{{ form.document.errors }}</div>
+</div>
+{{ form.designation_options_by_department|json_script:"designationOptionsByDepartment" }}

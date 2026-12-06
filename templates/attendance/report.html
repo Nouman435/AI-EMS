@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Attendance report{% endblock %}{% block page_title %}Monthly attendance report{% endblock %}{% block crumb %}Attendance · {{ month_label }}{% endblock %}
+{% block content %}
+{% if IS_HR_OR_ADMIN %}<ul class="nav nav-pills mb-3 gap-2">
+  <li class="nav-item"><a class="nav-link rounded-3 bg-white border" href="{% url 'attendance:mark' %}"><i class="bi bi-check2-square me-1"></i>Daily attendance</a></li>
+  <li class="nav-item"><a class="nav-link active rounded-3" href="{% url 'attendance:report' %}"><i class="bi bi-file-earmark-bar-graph me-1"></i>Generate Monthly Report</a></li></ul>{% endif %}
+<form class="filter-bar d-flex flex-wrap gap-2 mb-3" method="get">
+  <select name="month" class="form-select" style="max-width:170px">{% for v,l in months %}<option value="{{ v }}" {% if v == month %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="year" class="form-select" style="max-width:120px">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  {% if not IS_MANAGER %}<select name="department" class="form-select" style="max-width:220px"><option value="">All departments</option>
+    {% for d in departments %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == dept %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn btn-light"><i class="bi bi-arrow-repeat"></i> Generate</button>
+  <a href="{% url 'attendance:export' %}?month={{ month }}&year={{ year }}&department={{ dept }}" class="btn btn-primary ms-auto"><i class="bi bi-filetype-csv me-1"></i>Export CSV</a>
+</form>
+<div class="row g-3 mb-3">{% for d in dept_summary %}<div class="col-md-4 col-xl-3"><div class="card"><div class="card-body py-3">
+  <div class="fw-semibold">{{ d.name }}</div><div class="small text-muted"><span class="text-success fw-semibold">{{ d.present }}</span> present/late days · <span class="text-danger fw-semibold">{{ d.absent }}</span> absences</div></div></div></div>{% endfor %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Employee</th><th>Department</th><th class="text-center">Present</th><th class="text-center">Late</th><th class="text-center">Half-day</th><th class="text-center">Absent</th><th class="text-center">Recorded</th><th style="width:160px">Attendance rate</th></tr></thead><tbody>
+  {% for r in rows %}<tr>
+    <td><div class="fw-semibold">{{ r.get_full_name }}</div><div class="small text-muted">{{ r.employee_code }}</div></td><td class="small">{{ r.department }}</td>
+    <td class="text-center"><span class="badge st-Present">{{ r.present }}</span></td><td class="text-center"><span class="badge st-Late">{{ r.late }}</span></td>
+    <td class="text-center"><span class="badge st-Half-Day">{{ r.half }}</span></td><td class="text-center"><span class="badge st-Absent">{{ r.absent }}</span></td>
+    <td class="text-center">{{ r.total }}</td>
+    <td>{% if r.total %}{% with ok=r.present|add:r.late|add:r.half %}
+      <div class="d-flex align-items-center gap-2"><div class="progress flex-fill"><div class="progress-bar {% if r.absent > 3 %}bg-danger{% else %}bg-success{% endif %}" style="width:{% widthratio ok r.total 100 %}%"></div></div><span class="small fw-semibold">{% widthratio ok r.total 100 %}%</span></div>{% endwith %}
+      {% else %}<span class="small text-muted">No records</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-calendar-x"></i>No data</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

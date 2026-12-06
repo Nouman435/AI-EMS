@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block page_title %}{{ title }}{% endblock %}{% block crumb %}System · Users{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px"><div class="card-body p-4">
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+    {% for f in form %}
+      <div class="{% if f.name == 'is_active' %}col-12{% else %}col-md-6{% endif %}">
+        {% if f.name == 'is_active' %}<div class="form-check form-switch">{{ f }}<label class="form-check-label" for="{{ f.id_for_label }}">Account active</label></div>
+        {% else %}<label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+        {% if f.help_text and f.name != 'password1' %}<div class="form-text">{{ f.help_text|safe }}</div>{% endif %}{{ f.errors }}
+      </div>
+    {% endfor %}
+    </div>
+    <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Save</button><a href="{% url 'accounts:users' %}" class="btn btn-light">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

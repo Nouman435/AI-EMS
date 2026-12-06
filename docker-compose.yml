@@ -1,0 +1,26 @@
+# docker compose up --build   then open http://localhost:8000
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: ai_ems
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_ENGINE: postgres
+      DB_HOST: db
+      DB_NAME: ai_ems
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DJANGO_DEBUG: "False"
+      SECURE_SSL_REDIRECT: "False"   # put Nginx + SSL in front for HTTPS (NFR-S05)
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+    ports: ["8000:8000"]
+    volumes: [./media:/app/media]
+    depends_on: [db]
+volumes:
+  pgdata:

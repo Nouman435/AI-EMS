@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Review cycles{% endblock %}{% block page_title %}Performance review cycles{% endblock %}{% block crumb %}Performance appraisal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3"><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCycle"><i class="bi bi-plus-lg me-1"></i>Create review cycle</button></div>
+<div class="row g-3">
+{% for c in cycles %}{% with comp=c.completion %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-2"><h5 class="mb-0">{{ c.name }}</h5><span class="badge st-{{ c.status }}">{{ c.status }}</span></div>
+    <div class="small text-muted mb-3"><i class="bi bi-calendar-range me-1"></i>{{ c.start_date|date:"d M Y" }} – {{ c.end_date|date:"d M Y" }}</div>
+    <div class="mb-3">{% for d in c.departments.all %}<span class="badge tint-indigo me-1">{{ d.name }}</span>{% endfor %}</div>
+    <div class="small text-muted mb-1">KPIs: {{ c.kpis|join:", " }}</div>
+    <div class="d-flex justify-content-between small mt-3"><span>Completion</span><strong>{{ comp.done }}/{{ comp.total }} · {{ comp.pct }}%</strong></div>
+    <div class="progress mt-1 mb-3"><div class="progress-bar {% if comp.pct == 100 %}bg-success{% endif %}" style="width:{{ comp.pct }}%"></div></div>
+    <a href="{% url 'performance:cycle_detail' c.pk %}" class="btn btn-sm btn-soft w-100">View progress</a>
+  </div></div></div>
+{% endwith %}{% empty %}<div class="col-12"><div class="card"><div class="empty-state"><i class="bi bi-graph-up-arrow"></i>No review cycles yet</div></div></div>{% endfor %}
+</div>
+<div class="modal fade" id="newCycle" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content rounded-4 border-0"><form method="post" novalidate>{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">New review cycle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body p-4"><div class="row g-3">
+    <div class="col-12"><label class="form-label">Cycle name</label>{{ form.name }}{{ form.name.errors }}</div>
+    <div class="col-md-6"><label class="form-label">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+    <div class="col-md-6"><label class="form-label">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
+    <div class="col-12"><label class="form-label">Target departments</label><div class="d-flex flex-wrap gap-3 p-3 rounded-3 border">{% for cb in form.departments %}<div class="form-check">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}</div>{{ form.departments.errors }}</div>
+    <div class="col-12"><label class="form-label">KPIs</label>{{ form.kpi_list }}<div class="form-text">{{ form.kpi_list.help_text }}</div>{{ form.kpi_list.errors }}</div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Create &amp; notify managers</button></div>
+</form></div></div></div>
+{% endblock %}
+{% block scripts %}{% if open_modal %}<script>new bootstrap.Modal(document.getElementById("newCycle")).show();</script>{% endif %}{% endblock %}

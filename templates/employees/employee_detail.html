@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ emp }}{% endblock %}{% block page_title %}{{ emp.get_full_name }}{% endblock %}{% block crumb %}<a href="{% url 'employees:list' %}">Employees</a> · {{ emp.employee_code }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card mb-4"><div class="card-body text-center p-4">
+      <span class="avatar lg mb-3 {{ emp.pk|avatar_color }}">{{ emp.initials }}</span>
+      <h4 class="mb-0">{{ emp.get_full_name }}</h4><div class="text-muted">{{ emp.designation }}</div>
+      <div class="mt-2"><span class="badge st-{{ emp.status }}">{{ emp.status }}</span> {% if emp.user %}<span class="badge role-badge">{{ emp.user.get_role_display }}</span>{% endif %}</div>
+      {% if IS_HR_OR_ADMIN %}<div class="d-flex gap-2 justify-content-center mt-3"><a href="{% url 'employees:edit' emp.pk %}" class="btn btn-sm btn-soft"><i class="bi bi-pencil"></i> Edit</a>
+        <form method="post" action="{% url 'employees:deactivate' emp.pk %}" data-confirm="{% if emp.status == 'Active' %}Deactivate this employee? History is preserved.{% else %}Re-activate this employee?{% endif %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm {% if emp.status == 'Active' %}btn-outline-danger{% else %}btn-outline-success{% endif %}">{% if emp.status == 'Active' %}Deactivate{% else %}Activate{% endif %}</button></form></div>{% endif %}
+    </div>
+    <ul class="list-group list-group-flush small">
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Employee ID</span><strong>{{ emp.employee_code }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">CNIC</span><strong>{{ emp.cnic }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Department</span><strong>{{ emp.department }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Salary grade</span><strong>{{ emp.salary_grade }} · {{ emp.basic_salary|money }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Joining date</span><strong>{{ emp.joining_date|date:"d M Y" }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Email</span><strong>{{ emp.email|default:"-" }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Contact</span><strong>{{ emp.contact_number|default:"-" }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Login</span><strong>{{ emp.user.username|default:"-" }}</strong></li>
+      {% if emp.document %}<li class="list-group-item d-flex justify-content-between"><span class="text-muted">Document</span><a href="{{ emp.document.url }}" target="_blank">Open</a></li>{% endif %}
+    </ul></div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card mb-4"><div class="card-header"><h6>Leave balance</h6></div><div class="card-body">{% include "partials/leave_cards.html" %}</div></div>
+    <div class="row g-4 mb-4">
+      <div class="col-md-6"><div class="card h-100"><div class="card-header"><h6>Attendance · {% now "F Y" %}</h6></div><div class="card-body">
+        {% for k, v in summary.items %}{% if k != 'total' %}<div class="d-flex justify-content-between small py-1"><span class="badge st-{{ k }}">{{ k }}</span><strong>{{ v }}</strong></div>{% endif %}{% endfor %}
+        <hr><div class="small text-muted">Recent: {% for a in recent_attendance %}<span class="badge st-{{ a.status }}" title="{{ a.date }}">{{ a.date|date:"d" }}</span> {% empty %}none{% endfor %}</div></div></div></div>
+      <div class="col-md-6"><div class="card h-100"><div class="card-header"><h6>Performance</h6></div><div class="card-body">
+        {% for r in reviews %}<a href="{% url 'performance:appraisal' r.pk %}" class="d-flex justify-content-between small py-2 border-bottom text-reset"><span>{{ r.cycle }}</span><strong>{{ r.overall_score|floatformat:2 }} / 5</strong></a>
+        {% empty %}<div class="empty-state py-2"><i class="bi bi-award"></i>No reviews yet</div>{% endfor %}</div></div></div>
+    </div>
+    <div class="card mb-4"><div class="card-header"><h6>Leave history</h6></div><div class="table-responsive"><table class="table">
+      <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Comment</th></tr></thead><tbody>
+      {% for a in leaves %}<tr><td>{{ a.leave_type }}</td><td class="small">{{ a.start_date|date:"d M Y" }} – {{ a.end_date|date:"d M Y" }}</td><td>{{ a.get_duration }}</td><td><span class="badge st-{{ a.status }}">{{ a.status }}</span></td><td class="small text-muted">{{ a.manager_comment|default:"" }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-muted small">No leave applications</td></tr>{% endfor %}</tbody></table></div></div>
+    {% if IS_HR_OR_ADMIN %}
+    <div class="card"><div class="card-header"><h6>Payroll history</h6></div><div class="table-responsive"><table class="table">
+      <thead><tr><th>Period</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net</th><th></th></tr></thead><tbody>
+      {% for p in payroll %}<tr><td>{{ p.period_label }}</td><td>{{ p.basic_salary|money }}</td><td>{{ p.allowances|money }}</td><td class="text-danger">{{ p.deductions|money }}</td><td class="fw-bold">{{ p.net_salary|money }}</td>
+        <td class="text-end"><a href="{% url 'payroll:payslip' p.pk %}" class="btn btn-sm btn-soft"><i class="bi bi-download"></i></a></td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted small">No payroll records</td></tr>{% endfor %}</tbody></table></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

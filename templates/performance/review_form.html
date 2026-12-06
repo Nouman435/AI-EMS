@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Review {{ employee }}{% endblock %}{% block page_title %}Review · {{ employee }}{% endblock %}{% block crumb %}<a href="{% url 'performance:team' %}?cycle={{ cycle.pk }}">{{ cycle.name }}</a>{% endblock %}
+{% block content %}
+<form method="post">{% csrf_token %}
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card"><div class="card-header"><h6><i class="bi bi-sliders me-2 text-primary"></i>KPI ratings (1–5)</h6></div><div class="card-body d-grid gap-3">
+    {% for i, k in kpis %}<div class="kpi-row"><div class="d-flex justify-content-between align-items-center mb-2"><strong>{{ k }}</strong>
+      <span><span class="small text-muted me-2" id="k{{ i }}_lbl"></span><span class="score-pill" id="k{{ i }}">3</span></span></div>
+      <input type="range" class="form-range" min="1" max="5" step="1" value="3" name="kpi_{{ i }}" data-score="k{{ i }}">
+      <div class="d-flex justify-content-between small text-muted" style="font-size:.7rem"><span>1 Poor</span><span>3 Good</span><span>5 Excellent</span></div></div>{% endfor %}
+    <div><label class="form-label">Written feedback</label><textarea name="feedback" rows="5" class="form-control" required placeholder="Strengths, areas to improve and goals for the next period"></textarea></div>
+  </div></div></div>
+  <div class="col-xl-4"><div class="card position-sticky" style="top:90px"><div class="card-body text-center p-4">
+    <span class="avatar lg mb-2">{{ employee.initials }}</span><h5 class="mb-0">{{ employee }}</h5><div class="small text-muted mb-3">{{ employee.designation }} · {{ employee.department }}</div>
+    <div class="text-muted small">Overall score (mean of KPIs)</div><div class="display-5 fw-bold text-primary" id="kpiAverage">3.00</div><div class="small text-muted mb-4">out of 5</div>
+    <button class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Submit review</button>
+    <div class="small text-muted mt-2">The employee sees the result after the cycle closes on {{ cycle.end_date|date:"d M Y" }}.</div>
+  </div></div></div>
+</div></form>
+{% endblock %}

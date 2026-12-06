@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Access denied{% endblock %}{% block page_title %}Access denied{% endblock %}
+{% block content %}<div class="card"><div class="empty-state py-5"><i class="bi bi-shield-lock"></i>
+<h4>You don't have permission to view this page</h4><p>Your role ({{ ROLE_LABEL }}) does not include access to this module.</p>
+<a href="{% url 'dashboard:home' %}" class="btn btn-primary">Back to dashboard</a></div></div>{% endblock %}

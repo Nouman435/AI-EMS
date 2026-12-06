@@ -1,0 +1,22 @@
+<script>
+(function(){
+const d={{ org_chart|safe }}, c=AIEMS.colors;
+const t=document.getElementById("trendChart");
+if(t) new Chart(t,{type:"line",data:{labels:d.trend.labels,datasets:[
+  {label:"Present",data:d.trend.present,borderColor:c.indigo,backgroundColor:"rgba(99,102,241,.12)",fill:true,tension:.4,pointRadius:2},
+  {label:"Late",data:d.trend.late,borderColor:c.amber,tension:.4,pointRadius:2},
+  {label:"Absent",data:d.trend.absent,borderColor:c.red,tension:.4,pointRadius:2}]},
+  options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"}},scales:{x:{grid:{display:false}},y:{grid:AIEMS.grid,beginAtZero:true,ticks:{precision:0}}}}});
+const tc=document.getElementById("todayChart");
+if(tc) new Chart(tc,{type:"doughnut",data:{labels:["Present","Late","Half-day","Absent","Not marked"],datasets:[{data:d.today,backgroundColor:[c.green,c.amber,c.sky,c.red,c.slate],borderWidth:0}]},
+  options:{cutout:"72%",maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
+const dc=document.getElementById("deptChart");
+if(dc) new Chart(dc,{type:"bar",data:{labels:d.dept_labels,datasets:[{label:"Employees",data:d.dept_values,backgroundColor:[c.indigo,c.violet,c.sky,c.green,c.amber,c.red],borderRadius:8}]},
+  options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:AIEMS.grid,ticks:{precision:0}},y:{grid:{display:false}}}}});
+const pc=document.getElementById("payrollChart");
+if(pc) new Chart(pc,{type:"bar",data:{labels:d.payroll_labels,datasets:[{label:"Net payroll",data:d.payroll_values,
+  backgroundColor:(ctx)=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,240);g.addColorStop(0,"#8b5cf6");g.addColorStop(1,"#6366f1");return g;},borderRadius:8}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(i)=>" PKR "+Math.round(i.raw).toLocaleString()}}},
+  scales:{x:{grid:{display:false}},y:{grid:AIEMS.grid,ticks:{callback:(v)=>v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?(v/1e3)+"k":v}}}}});
+})();
+</script>

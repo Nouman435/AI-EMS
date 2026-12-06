@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block page_title %}{{ title }}{% endblock %}{% block crumb %}<a href="{% url 'employees:list' %}">Employees</a>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:900px"><div class="card-body p-4">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "employees/_form_fields.html" %}
+    {% if obj and obj.document %}<div class="small mt-2">Current document: <a href="{{ obj.document.url }}" target="_blank">{{ obj.document.name|cut:"employee_docs/" }}</a></div>{% endif %}
+    <div class="mt-4 d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+      <a href="{% if obj %}{% url 'employees:detail' obj.pk %}{% else %}{% url 'employees:list' %}{% endif %}" class="btn btn-light">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

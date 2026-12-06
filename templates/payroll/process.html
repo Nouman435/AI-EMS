@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Payroll{% endblock %}{% block page_title %}Payroll management{% endblock %}{% block crumb %}Payroll{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card"><div class="card-header"><h6><i class="bi bi-lightning-charge me-2 text-primary"></i>Process monthly payroll</h6></div>
+      <div class="card-body">
+        <form method="post" data-confirm="Process payroll for all active employees? Records are locked after processing." data-confirm-label="Process payroll" data-confirm-class="btn-primary">{% csrf_token %}
+          <div class="row g-2 mb-3"><div class="col-7"><label class="form-label">Month</label><select name="month" class="form-select">{% for v,l in months %}<option value="{{ v }}" {% if v == default_month %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+            <div class="col-5"><label class="form-label">Year</label><select name="year" class="form-select">{% for y in years %}<option {% if y == default_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div></div>
+          <button class="btn btn-primary w-100 py-2"><i class="bi bi-play-circle me-1"></i>Process Payroll</button>
+        </form>
+        <div class="mt-4 p-3 rounded-3" style="background:#f8fafc">
+          <div class="small fw-semibold mb-2"><i class="bi bi-calculator me-1"></i>How net salary is calculated</div>
+          <div class="small text-muted"><code>Net = Basic + Allowances − (Basic ÷ 30 × Absent days)</code></div>
+          <ul class="small text-muted mt-2 mb-0 ps-3"><li>Basic and allowances come from each employee's salary grade.</li>
+            <li>Absent days are counted from attendance for that month.</li><li>Processed records are locked. Corrections create an amendment.</li>
+            <li>Every employee is notified that their payslip is ready.</li></ul></div>
+      </div></div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card"><div class="card-header"><h6><i class="bi bi-calendar-month me-2 text-primary"></i>Payroll status by month</h6></div>
+      <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Period</th><th>Employees</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net payroll</th><th>Status</th><th></th></tr></thead><tbody>
+        {% for p in periods %}<tr><td class="fw-semibold">{{ p.label }}</td><td>{{ p.n }}</td><td>{{ p.gross|money }}</td><td>{{ p.allow|money }}</td><td class="text-danger">{{ p.ded|money }}</td><td class="fw-bold">{{ p.net|money }}</td>
+          <td><span class="badge st-Approved"><i class="bi bi-lock-fill"></i> Processed</span></td>
+          <td class="text-end"><a href="{% url 'payroll:list_month' p.year p.month %}" class="btn btn-sm btn-soft">Summary</a></td></tr>
+        {% empty %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-cash-stack"></i>No payroll processed yet</div></td></tr>{% endfor %}
+        </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Appraisal{% endblock %}{% block page_title %}Appraisal results{% endblock %}{% block crumb %}{{ r.cycle.name }} · {{ r.employee }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-4"><div class="card"><div class="card-body text-center p-4">
+    <span class="avatar lg mb-2 {{ r.employee.pk|avatar_color }}">{{ r.employee.initials }}</span><h5 class="mb-0">{{ r.employee }}</h5><div class="small text-muted mb-4">{{ r.employee.designation }} · {{ r.employee.department }}</div>
+    <div class="small text-muted">Overall score</div><div class="display-4 fw-bold text-primary">{{ r.overall_score|floatformat:2 }}</div>
+    <span class="badge role-badge fs-6 mb-3">{{ r.rating_label }}</span>
+    <div class="small text-muted">Reviewer: {{ r.reviewer }}<br>Submitted {{ r.submitted_at|date:"d M Y" }}</div></div></div></div>
+  <div class="col-xl-8">
+    <div class="card mb-4"><div class="card-header"><h6>KPI breakdown</h6></div><div class="table-responsive"><table class="table">
+      <thead><tr><th>KPI</th><th style="width:50%">Rating</th><th class="text-end">Score</th></tr></thead><tbody>
+      {% for k, v in r.kpi_scores.items %}<tr><td class="fw-semibold">{{ k }}</td><td><div class="progress"><div class="progress-bar {% if v >= 4 %}bg-success{% elif v <= 2 %}bg-danger{% endif %}" style="width:{% widthratio v 5 100 %}%"></div></div></td><td class="text-end fw-bold">{{ v }} / 5</td></tr>{% endfor %}
+      </tbody></table></div></div>
+    <div class="card"><div class="card-header"><h6><i class="bi bi-chat-quote me-2 text-primary"></i>Manager feedback</h6></div><div class="card-body"><p class="mb-0" style="white-space:pre-line">{{ r.feedback }}</p></div></div>
+  </div>
+</div>
+{% endblock %}

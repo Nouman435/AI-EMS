@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Team reviews{% endblock %}{% block page_title %}Team performance reviews{% endblock %}{% block crumb %}Performance appraisal{% endblock %}
+{% block content %}
+<form class="filter-bar d-flex gap-2 align-items-center mb-3" method="get"><label class="small fw-semibold text-nowrap">Review cycle</label>
+  <select name="cycle" class="form-select" style="max-width:320px" data-autosubmit>{% for c in cycles %}<option value="{{ c.pk }}" {% if c == cycle %}selected{% endif %}>{{ c.name }} ({{ c.status }})</option>{% empty %}<option>No cycles</option>{% endfor %}</select>
+  {% if cycle %}<span class="badge st-{{ cycle.status }} ms-auto">{{ cycle.status }} · {{ cycle.start_date|date:"d M" }} – {{ cycle.end_date|date:"d M Y" }}</span>{% endif %}</form>
+{% if cycle %}
+<div class="row g-3">
+{% for r in rows %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3"><span class="avatar {{ r.emp.pk|avatar_color }}">{{ r.emp.initials }}</span>
+      <div><div class="fw-semibold">{{ r.emp }}</div><div class="small text-muted">{{ r.emp.designation }}</div></div></div>
+    {% if r.review %}
+      <div class="d-flex justify-content-between align-items-center p-2 rounded-3 st-Approved mb-3"><span class="small"><i class="bi bi-check-circle-fill"></i> Submitted</span><strong>{{ r.review.overall_score|floatformat:2 }} / 5</strong></div>
+      <a href="{% url 'performance:appraisal' r.review.pk %}" class="btn btn-sm btn-light w-100">View review</a>
+    {% elif cycle.status == 'Active' %}
+      <div class="p-2 rounded-3 st-Pending small mb-3"><i class="bi bi-hourglass"></i> Review outstanding</div>
+      <a href="{% url 'performance:review' cycle.pk r.emp.pk %}" class="btn btn-sm btn-primary w-100">Write review</a>
+    {% else %}<div class="p-2 rounded-3 tint-slate small">Not reviewed · cycle {{ cycle.status|lower }}</div>{% endif %}
+  </div></div></div>
+{% empty %}<div class="col-12"><div class="card"><div class="empty-state"><i class="bi bi-people"></i>No team members in this cycle</div></div></div>{% endfor %}
+</div>
+{% else %}<div class="card"><div class="empty-state"><i class="bi bi-clipboard"></i>No review cycles include your department yet.</div></div>{% endif %}
+{% endblock %}
