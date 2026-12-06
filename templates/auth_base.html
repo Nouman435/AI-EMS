@@ -10,25 +10,24 @@
 <body>
 <div class="auth-wrap">
   <section class="auth-art">
-    <div class="d-flex align-items-center gap-2">
-      <span class="logo" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#a855f7)"><i class="bi bi-stars"></i></span>
-      <span class="fw-bold fs-5">AI-EMS</span>
+    <div class="auth-brand">
+      <span class="logo"><i class="bi bi-people-fill"></i></span>
+      <span><span class="name d-block">HRMS</span><span class="tag">Human Resource Management System</span></span>
     </div>
     <div>
-      <h1 class="mb-3">HR work, done in<br><span class="grad">plain language.</span></h1>
-      <p class="text-secondary mb-4" style="max-width:460px;color:#94a3b8!important">One connected workspace for employee records, attendance, leave, payroll and performance reviews.</p>
-      <div class="feature"><i class="bi bi-chat-dots"></i><div><strong class="text-white d-block">Conversational AI assistant</strong>Ask about leave, attendance or payslips in plain language.</div></div>
-      <div class="feature"><i class="bi bi-person-lines-fill"></i><div><strong class="text-white d-block">Employee &amp; attendance management</strong>Maintain staff records, mark attendance and review monthly reports.</div></div>
-      <div class="feature"><i class="bi bi-cash-coin"></i><div><strong class="text-white d-block">Leave, payroll &amp; performance</strong>Manage approvals, process salaries and track KPI-based reviews.</div></div>
+      <h1 class="mb-2">Welcome Back!</h1>
+      <p class="mb-4">Manage your workforce efficiently with one secure workspace for your team.</p>
+      <div class="auth-illustration" aria-hidden="true">
+        <div class="window"><div class="window-top"></div><div class="window-chart"><span></span><span></span><span></span><span></span></div></div>
+        <div class="person"><i class="bi bi-person-fill"></i></div>
+        <div class="person"><i class="bi bi-person-fill"></i></div>
+        <div class="desk"></div>
+      </div>
     </div>
-    <div class="chat-preview">
-      <div class="bubble me">How many leaves do I have left?</div>
-      <div class="bubble ai">Your leave balance and recent requests are ready.</div>
-      <div class="bubble me">I need leave on April 28</div>
-      <div class="bubble ai mb-0">Your leave request has been submitted. Your manager has been notified. ✓</div>
-    </div>
+    <div class="small text-muted">Employee records · Attendance · Leave · Payroll</div>
   </section>
   <section class="auth-form"><div class="box">{% block content %}{% endblock %}</div></section>
+  <footer class="auth-footer"><span>© {% now "Y" %} HR Management System. All rights reserved.</span><span>Privacy Policy&nbsp;&nbsp; | &nbsp;&nbsp;Terms &amp; Conditions</span></footer>
 </div>
 {% include "partials/assets_js.html" with no_chart=True %}
 {% block scripts %}{% endblock %}
