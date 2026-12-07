@@ -68,6 +68,7 @@ class LoginFlowTests(TestCase):
         page = response.content.decode()
         self.assertIn('name="username"', page)
         self.assertIn('name="password"', page)
+        self.assertIn('images/welcome-back-hrms.png', page)
         self.assertNotIn("accounts:demo_login", page)
         self.assertNotIn("Demo accounts", page)
 

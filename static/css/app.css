@@ -192,41 +192,8 @@ a { text-decoration: none; }
 /* ---------- Login ---------- */
 .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr);
   grid-template-rows: minmax(0, 1fr) auto; background: #fff; }
-.auth-art { grid-row: 1; position: relative; overflow: hidden; color: var(--ink); padding: clamp(2rem, 5vw, 4.5rem);
-  background: linear-gradient(145deg, #f0f7ff 0%, #f8fbff 62%, #e8f3ff 100%);
-  display: flex; flex-direction: column; justify-content: space-between; }
-.auth-art::before, .auth-art::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-.auth-art::before { width: 300px; height: 300px; top: -190px; left: -180px; background: #dcecff; }
-.auth-art::after { width: 360px; height: 360px; bottom: -250px; right: -200px; background: rgba(8, 118, 232, .08); }
-.auth-art > * { position: relative; z-index: 1; }
-.auth-brand { display: flex; align-items: center; gap: .7rem; color: #123a63; }
-.auth-brand .logo { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
-  color: #fff; background: linear-gradient(135deg, #1689f8, #0756c9); font-size: 1.25rem; }
-.auth-brand .name { font-weight: 800; font-size: 1.15rem; line-height: 1.15; }
-.auth-brand .tag { color: #6b8198; font-size: .68rem; }
-.auth-art h1 { color: #173b63; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.15; }
-.auth-art p { color: #647b93; max-width: 360px; }
-.auth-art .grad { color: var(--brand); }
-.auth-illustration { position: relative; display: flex; align-items: flex-end; justify-content: center;
-  width: min(100%, 430px); height: 230px; margin: 1rem auto 0; padding: 1.1rem 1.4rem;
-  border: 1px solid rgba(8, 118, 232, .1); border-radius: 24px 24px 8px 8px;
-  background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(220,238,255,.72)); }
-.auth-illustration .window { position: absolute; left: 12%; top: 12%; width: 45%; height: 48%;
-  padding: .75rem; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(29, 78, 126, .12); }
-.auth-illustration .window-top { height: 7px; margin: -.75rem -.75rem .75rem; border-radius: 10px 10px 0 0; background: #9dcfff; }
-.auth-illustration .window-chart { height: 54px; display: flex; align-items: end; gap: 6px; padding: 0 10px; border-bottom: 1px solid #dfeaf5; }
-.auth-illustration .window-chart span { flex: 1; border-radius: 5px 5px 0 0; background: #79baff; }
-.auth-illustration .window-chart span:nth-child(1) { height: 45%; }
-.auth-illustration .window-chart span:nth-child(2) { height: 75%; }
-.auth-illustration .window-chart span:nth-child(3) { height: 58%; }
-.auth-illustration .window-chart span:nth-child(4) { height: 95%; }
-.auth-illustration .person { position: relative; z-index: 1; display: grid; place-items: center; color: #0876e8;
-  width: 84px; height: 120px; margin: 0 -7px; border-radius: 45% 45% 12px 12px;
-  background: linear-gradient(180deg, #f4c8a9 0 27%, #1678c8 28% 100%); font-size: 3.2rem; }
-.auth-illustration .person:first-of-type { height: 100px; color: #0756c9; background: linear-gradient(180deg, #eab996 0 30%, #e5eef7 31% 100%); }
-.auth-illustration .desk { position: absolute; bottom: 1.1rem; left: 8%; right: 8%; height: 8px; border-radius: 6px; background: #315d83; }
-.auth-art .feature { display: flex; gap: .8rem; align-items: flex-start; margin-bottom: 1rem; color: #647b93; }
-.auth-art .feature i { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #e1efff; color: var(--brand); flex-shrink: 0; }
+.auth-art { grid-row: 1; position: relative; overflow: hidden; background: #eaf3ff; }
+.auth-art-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .auth-form { grid-row: 1; display: grid; place-items: center; padding: clamp(1.25rem, 4vw, 4rem); background: #fff; }
 .auth-form .box { width: 100%; max-width: 440px; padding: clamp(1.5rem, 3vw, 2.5rem);
   border: 1px solid #edf0f5; border-radius: 16px; background: #fff; box-shadow: 0 12px 36px rgba(31, 56, 88, .09); }

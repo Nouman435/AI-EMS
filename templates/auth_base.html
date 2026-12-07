@@ -9,22 +9,9 @@
 </head>
 <body>
 <div class="auth-wrap">
-  <section class="auth-art">
-    <div class="auth-brand">
-      <span class="logo"><i class="bi bi-people-fill"></i></span>
-      <span><span class="name d-block">HRMS</span><span class="tag">Human Resource Management System</span></span>
-    </div>
-    <div>
-      <h1 class="mb-2">Welcome Back!</h1>
-      <p class="mb-4">Manage your workforce efficiently with one secure workspace for your team.</p>
-      <div class="auth-illustration" aria-hidden="true">
-        <div class="window"><div class="window-top"></div><div class="window-chart"><span></span><span></span><span></span><span></span></div></div>
-        <div class="person"><i class="bi bi-person-fill"></i></div>
-        <div class="person"><i class="bi bi-person-fill"></i></div>
-        <div class="desk"></div>
-      </div>
-    </div>
-    <div class="small text-muted">Employee records · Attendance · Leave · Payroll</div>
+  <section class="auth-art" aria-label="Welcome to HRMS">
+    <img class="auth-art-image" src="{% static 'images/welcome-back-hrms.png' %}"
+         alt="HRMS — Welcome Back! Manage your workforce efficiently.">
   </section>
   <section class="auth-form"><div class="box">{% block content %}{% endblock %}</div></section>
   <footer class="auth-footer"><span>© {% now "Y" %} HR Management System. All rights reserved.</span><span>Privacy Policy&nbsp;&nbsp; | &nbsp;&nbsp;Terms &amp; Conditions</span></footer>
