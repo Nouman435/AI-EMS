@@ -35,6 +35,10 @@ def _employee_form(request, data=None, files=None):
 
 @role_required(*MANAGER_ROLES)
 def employee_list(request):
+    return render(request, "employees/employee_list.html", _employee_list_context(request))
+
+
+def _employee_list_context(request, form=None):
     qs = _visible_employees(request.user)
     q = request.GET.get("q", "").strip()
     dept = request.GET.get("department", "")
@@ -55,10 +59,10 @@ def employee_list(request):
         "page": page, "q": q, "dept": dept, "designation": designation, "status": status,
         "departments": Department.objects.all(),
         "designations": base.values_list("designation", flat=True).distinct().order_by("designation"),
-        "form": _employee_form(request), "total": base.count(),
+        "form": form or _employee_form(request), "total": base.count(),
         "active": base.filter(status="Active").count(),
     }
-    return render(request, "employees/employee_list.html", ctx)
+    return ctx
 
 
 @role_required(*MANAGER_ROLES)
@@ -89,6 +93,14 @@ def employee_create(request):
                 return redirect("employees:detail", pk=emp.pk)
         if request.POST.get("from_modal"):
             messages.error(request, "Please fix the errors below.")
+            return render(
+                request,
+                "employees/employee_list.html",
+                {
+                    **_employee_list_context(request, form=form),
+                    "open_add_employee_modal": True,
+                },
+            )
     return render(request, "employees/employee_form.html", {"form": form, "title": "Add employee"})
 
 
