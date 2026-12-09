@@ -17,7 +17,7 @@
     <option {% if status == 'Active' %}selected{% endif %}>Active</option><option {% if status == 'Inactive' %}selected{% endif %}>Inactive</option></select>
   <button class="btn btn-light"><i class="bi bi-funnel"></i> Filter</button>
   {% if q or dept or designation or status %}<a href="{% url 'employees:list' %}" class="btn btn-link">Reset</a>{% endif %}
-  {% if IS_HR_OR_ADMIN or IS_MANAGER %}<button type="button" class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addEmployee"><i class="bi bi-person-plus me-1"></i>Add Employee</button>{% endif %}
+  {% if IS_HR_OR_ADMIN or IS_MANAGER %}<a href="{% url 'employees:create' %}" class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addEmployee"><i class="bi bi-person-plus me-1"></i>Add Employee</a>{% endif %}
 </form>
 <div class="card"><div class="table-responsive"><table class="table table-hover">
   <thead><tr><th>Employee ID</th><th>Full name</th><th>Department</th><th>Designation</th><th>Grade</th><th>Status</th><th class="text-end">Actions</th></tr></thead>

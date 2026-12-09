@@ -258,6 +258,11 @@ class EmployeeTests(Base):  # FR-01
         self.login(self.mgr)
         list_response = self.client.get(reverse("employees:list"))
         self.assertContains(list_response, "Add Employee")
+        self.assertContains(
+            list_response,
+            f'href="{reverse("employees:create")}" class="btn btn-primary ms-auto" '
+            'data-bs-toggle="modal" data-bs-target="#addEmployee"',
+        )
         self.assertContains(list_response, "Save employee")
 
         response = self.client.post(reverse("employees:create"), {
