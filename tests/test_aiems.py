@@ -237,7 +237,7 @@ class EmployeeTests(Base):  # FR-01
         self.client.logout()
         self.assertTrue(self.client.login(username=self.emp.user.username, password=TEMP_PASSWORD))
 
-    def test_manager_can_add_employee_to_own_department(self):
+    def test_manager_sees_employee_create_link(self):
         self.login(self.mgr)
         list_response = self.client.get(reverse("employees:list"))
         self.assertContains(list_response, "Add Employee")
@@ -248,6 +248,8 @@ class EmployeeTests(Base):  # FR-01
         page_html = list_response.content.decode()
         self.assertNotIn('id="addEmployee"', page_html)
 
+    def test_manager_can_add_employee_to_own_department(self):
+        self.login(self.mgr)
         response = self.client.post(reverse("employees:create"), {
             "first_name": "Team", "last_name": "Hire", "cnic": "6666666666666",
             "department": self.eng.pk, "email": "team.hire@example.com",
