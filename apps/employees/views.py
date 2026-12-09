@@ -91,16 +91,6 @@ def employee_create(request):
                     "Share the temporary password securely.",
                 )
                 return redirect("employees:detail", pk=emp.pk)
-        if request.POST.get("from_modal"):
-            messages.error(request, "Please fix the errors below.")
-            return render(
-                request,
-                "employees/employee_list.html",
-                {
-                    **_employee_list_context(request, form=form),
-                    "open_add_employee_modal": True,
-                },
-            )
     return render(request, "employees/employee_form.html", {"form": form, "title": "Add employee"})
 
 

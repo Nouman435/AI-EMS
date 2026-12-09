@@ -25,7 +25,6 @@ from apps.attendance.models import Attendance
 from apps.employees.forms import EmployeeForm
 from apps.employees.models import Department, Employee
 from apps.employees.services import create_employee, deactivate_employee
-from apps.employees.views import employee_create
 from apps.leaves.models import LeaveApplication
 from apps.leaves.services import apply_leave, approve_leave, reject_leave
 from apps.notifications.models import Notification
@@ -210,22 +209,6 @@ class EmployeeTests(Base):  # FR-01
         self.client.logout()
         self.assertTrue(self.client.login(username=employee.user.username, password=TEMP_PASSWORD))
 
-    def test_modal_creation_errors_return_to_open_modal(self):
-        request = RequestFactory().post(reverse("employees:create"), {"from_modal": "1"})
-        request.user = self.hr.user
-        request.session = {}
-
-        with mock.patch("apps.employees.views.messages.error"), mock.patch(
-            "apps.employees.views.render"
-        ) as render:
-            response = employee_create(request)
-
-        self.assertIs(response, render.return_value)
-        self.assertEqual(render.call_args.args[1], "employees/employee_list.html")
-        context = render.call_args.args[2]
-        self.assertTrue(context["open_add_employee_modal"])
-        self.assertTrue(context["form"].errors)
-
     def test_hr_can_enable_login_for_existing_employee(self):
         self.emp.user.is_active = False
         self.emp.user.set_unusable_password()
@@ -260,13 +243,10 @@ class EmployeeTests(Base):  # FR-01
         self.assertContains(list_response, "Add Employee")
         self.assertContains(
             list_response,
-            '<button type="button" class="btn btn-primary ms-auto" '
-            'data-bs-toggle="modal" data-bs-target="#addEmployee"',
+            f'<a href="{reverse("employees:create")}" class="btn btn-primary ms-auto">',
         )
         page_html = list_response.content.decode()
-        self.assertNotIn(f'href="{reverse("employees:create")}"', page_html)
-        self.assertLess(page_html.index("</main>"), page_html.index('id="addEmployee"'))
-        self.assertContains(list_response, "Save employee")
+        self.assertNotIn('id="addEmployee"', page_html)
 
         response = self.client.post(reverse("employees:create"), {
             "first_name": "Team", "last_name": "Hire", "cnic": "6666666666666",

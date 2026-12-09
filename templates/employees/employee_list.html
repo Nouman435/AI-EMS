@@ -17,7 +17,7 @@
     <option {% if status == 'Active' %}selected{% endif %}>Active</option><option {% if status == 'Inactive' %}selected{% endif %}>Inactive</option></select>
   <button class="btn btn-light"><i class="bi bi-funnel"></i> Filter</button>
   {% if q or dept or designation or status %}<a href="{% url 'employees:list' %}" class="btn btn-link">Reset</a>{% endif %}
-  {% if IS_HR_OR_ADMIN or IS_MANAGER %}<button type="button" class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addEmployee"><i class="bi bi-person-plus me-1"></i>Add Employee</button>{% endif %}
+  {% if IS_HR_OR_ADMIN or IS_MANAGER %}<a href="{% url 'employees:create' %}" class="btn btn-primary ms-auto"><i class="bi bi-person-plus me-1"></i>Add Employee</a>{% endif %}
 </form>
 <div class="card"><div class="table-responsive"><table class="table table-hover">
   <thead><tr><th>Employee ID</th><th>Full name</th><th>Department</th><th>Designation</th><th>Grade</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
@@ -39,14 +39,3 @@
   </tbody></table></div>{% include "partials/pagination.html" %}</div>
 
 {% endblock %}
-{% block modals %}{% if IS_HR_OR_ADMIN or IS_MANAGER %}
-<div class="modal fade" id="addEmployee" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content rounded-4 border-0">
-  <form class="employee-create-form" method="post" action="{% url 'employees:create' %}" enctype="multipart/form-data" novalidate>{% csrf_token %}<input type="hidden" name="from_modal" value="1">
-  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-person-plus me-2 text-primary"></i>Add employee</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-  <div class="modal-body p-4">{% include "employees/_form_fields.html" %}
-    <div class="alert tint-indigo rounded-3 small mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>The employee ID is the login username. Share the temporary password securely. New employees receive 14 Annual, 10 Medical and 5 Emergency leave days.</div></div>
-  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save employee</button></div>
-  </form></div></div></div>
-{% endif %}
-  {% endblock modals %}
-{% block scripts %}{% if open_add_employee_modal %}<script>new bootstrap.Modal(document.getElementById("addEmployee")).show();</script>{% endif %}{% endblock %}
