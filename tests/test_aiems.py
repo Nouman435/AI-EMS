@@ -260,9 +260,12 @@ class EmployeeTests(Base):  # FR-01
         self.assertContains(list_response, "Add Employee")
         self.assertContains(
             list_response,
-            f'href="{reverse("employees:create")}" class="btn btn-primary ms-auto" '
+            '<button type="button" class="btn btn-primary ms-auto" '
             'data-bs-toggle="modal" data-bs-target="#addEmployee"',
         )
+        page_html = list_response.content.decode()
+        self.assertNotIn(f'href="{reverse("employees:create")}"', page_html)
+        self.assertLess(page_html.index("</main>"), page_html.index('id="addEmployee"'))
         self.assertContains(list_response, "Save employee")
 
         response = self.client.post(reverse("employees:create"), {

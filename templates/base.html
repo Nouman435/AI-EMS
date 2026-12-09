@@ -126,6 +126,8 @@
   </footer>
 </div>
 
+{% block modals %}{% endblock %}
+
 <div class="toast-stack">
   {% for m in messages %}
   <div class="toast align-items-center text-bg-{% if m.tags == 'error' %}danger{% elif m.tags == 'warning' %}warning{% elif m.tags == 'success' %}success{% else %}primary{% endif %}" role="alert">
